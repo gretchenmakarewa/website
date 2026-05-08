@@ -1,0 +1,474 @@
+/* =============================================
+   GALLERY PAGE
+   ============================================= */
+.gallery-page {
+  min-height: 100vh;
+  padding: 7.5rem 2rem 3rem;
+  position: relative;
+  overflow: hidden;
+  background: #FFF0C4;
+}
+
+.gallery-bokeh {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+.gallery-bokeh::before,
+.gallery-bokeh::after {
+  content: '';
+  position: absolute;
+  border-radius: 50%;
+  filter: blur(80px);
+}
+
+.gallery-bokeh::before {
+  width: 380px;
+  height: 380px;
+  top: 5%;
+  left: 5%;
+  background: rgba(155, 89, 182, 0.18);
+}
+
+.gallery-bokeh::after {
+  width: 460px;
+  height: 460px;
+  bottom: 4%;
+  right: 5%;
+  background: rgba(52, 152, 219, 0.15);
+}
+
+/* ---- Header ---- */
+.gallery-header {
+  max-width: 940px;
+  margin: 0 auto;
+  text-align: center;
+  position: relative;
+  z-index: 1;
+}
+
+.gallery-header .section-label {
+  font-family: var(--font-mono);
+  font-size: .62rem;
+  letter-spacing: .3em;
+  text-transform: uppercase;
+  color: var(--mid);
+  margin-bottom: .7rem;
+  display: block;
+}
+
+.gallery-header .section-title {
+  font-family: var(--font-serif);
+  font-size: clamp(3rem, 6vw, 4.7rem);
+  font-weight: bold;
+  color: var(--black);
+  margin-bottom: 1rem;
+  line-height: 1.02;
+}
+
+.gallery-header .section-title em {
+  font-style: italic;
+  color: var(--mid);
+}
+
+.gallery-subtitle {
+  font-family: var(--font-mono);
+  color: var(--mid);
+  font-size: .92rem;
+  letter-spacing: .06em;
+  opacity: .78;
+  margin: 0 auto .5rem;
+  max-width: 520px;
+}
+
+/* ---- Filter pills ---- */
+.filter-row {
+  display: flex;
+  gap: .65rem;
+  overflow-x: auto;
+  padding: 1.4rem 1rem .2rem;
+  margin: 0 auto;
+  max-width: 1140px;
+  justify-content: center;
+  flex-wrap: wrap;
+  position: relative;
+  z-index: 2;
+}
+
+.filter-row::-webkit-scrollbar { height: 4px; }
+.filter-row::-webkit-scrollbar-thumb {
+  background: rgba(140, 16, 7, .2);
+  border-radius: 999px;
+}
+
+.filter-pill {
+  flex: 0 0 auto;
+  font-family: var(--font-mono);
+  font-size: .68rem;
+  letter-spacing: .14em;
+  text-transform: uppercase;
+  color: var(--mid);
+  background: transparent;
+  border: 1px solid var(--mid);
+  border-radius: 999px;
+  padding: .62rem 1.2rem;
+  cursor: pointer;
+  transition: all .25s ease;
+}
+
+.filter-pill.active {
+  background: var(--black);
+  color: var(--cream);
+  border-color: var(--black);
+}
+
+.filter-pill:hover:not(.active) {
+  background: rgba(140, 16, 7, .08);
+  border-color: var(--black);
+}
+
+/* ---- Hint ---- */
+.gallery-hint {
+  margin: 1.2rem auto 0;
+  text-align: center;
+  font-family: var(--font-mono);
+  font-size: .65rem;
+  letter-spacing: .22em;
+  text-transform: uppercase;
+  color: var(--mid);
+  opacity: .6;
+  position: relative;
+  z-index: 1;
+}
+
+/* ---- Card stack (fan layout) ---- */
+.card-stack {
+  position: relative;
+  width: 100%;
+  height: 480px;
+  margin: 2.2rem auto 0;
+  /* allow overflow so side cards show */
+  overflow: visible;
+}
+
+.diary-card {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 240px;
+  height: 320px;
+  border-radius: 18px;
+  overflow: hidden;
+  cursor: pointer;
+  /* default: hidden state */
+  opacity: 0;
+  pointer-events: none;
+  transform: translate(-50%, -50%) scale(0.7);
+  transition: transform .42s cubic-bezier(.25,.46,.45,.94),
+              opacity .42s ease,
+              box-shadow .42s ease;
+  box-shadow: 0 12px 40px rgba(62,7,3,.18);
+}
+
+/* shimmer overlay */
+.diary-card::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(135deg,
+    transparent 20%,
+    rgba(255, 240, 196, .18) 50%,
+    transparent 80%);
+  opacity: 0;
+  transition: opacity .35s ease;
+  z-index: 2;
+  pointer-events: none;
+}
+
+.diary-card:hover::before { opacity: 1; }
+
+/* ---- Position classes ---- */
+.diary-card.active {
+  opacity: 1;
+  pointer-events: auto;
+  z-index: 10;
+  transform: translate(-50%, -50%) scale(1.08) rotate(0deg);
+  box-shadow: 0 30px 80px rgba(62,7,3,.28);
+}
+
+.diary-card.active:hover {
+  transform: translate(-50%, -50%) scale(1.13) rotate(0deg);
+  box-shadow: 0 38px 90px rgba(62,7,3,.36);
+}
+
+.diary-card.left-1 {
+  opacity: .82;
+  pointer-events: auto;
+  z-index: 8;
+  transform: translate(calc(-50% - 200px), calc(-50% + 10px)) rotate(-10deg) scale(.94);
+}
+
+.diary-card.left-1:hover {
+  opacity: 1;
+  transform: translate(calc(-50% - 200px), calc(-50% - 12px)) rotate(-5deg) scale(1.02);
+  z-index: 9;
+  box-shadow: 0 26px 65px rgba(62,7,3,.28);
+}
+
+.diary-card.left-2 {
+  opacity: .48;
+  pointer-events: auto;
+  z-index: 6;
+  transform: translate(calc(-50% - 370px), calc(-50% + 22px)) rotate(-19deg) scale(.82);
+}
+
+.diary-card.left-2:hover {
+  opacity: .7;
+  transform: translate(calc(-50% - 370px), calc(-50% + 8px)) rotate(-12deg) scale(.88);
+  z-index: 7;
+}
+
+.diary-card.right-1 {
+  opacity: .82;
+  pointer-events: auto;
+  z-index: 8;
+  transform: translate(calc(-50% + 200px), calc(-50% + 10px)) rotate(10deg) scale(.94);
+}
+
+.diary-card.right-1:hover {
+  opacity: 1;
+  transform: translate(calc(-50% + 200px), calc(-50% - 12px)) rotate(5deg) scale(1.02);
+  z-index: 9;
+  box-shadow: 0 26px 65px rgba(62,7,3,.28);
+}
+
+.diary-card.right-2 {
+  opacity: .48;
+  pointer-events: auto;
+  z-index: 6;
+  transform: translate(calc(-50% + 370px), calc(-50% + 22px)) rotate(19deg) scale(.82);
+}
+
+.diary-card.right-2:hover {
+  opacity: .7;
+  transform: translate(calc(-50% + 370px), calc(-50% + 8px)) rotate(12deg) scale(.88);
+  z-index: 7;
+}
+
+.diary-card.hidden {
+  opacity: 0;
+  pointer-events: none;
+  z-index: 1;
+  transform: translate(-50%, -50%) scale(0.6);
+}
+
+/* ---- Card face backgrounds ---- */
+.card-face {
+  width: 100%;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  align-items: center;
+  padding: 1.6rem 1.4rem 1.8rem;
+  position: relative;
+}
+
+.card-face::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(to bottom,
+    transparent 0%,
+    transparent 45%,
+    rgba(0,0,0,.45) 100%);
+  z-index: 0;
+}
+
+.card-emoji {
+  font-size: 5rem;
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -68%);
+  z-index: 1;
+  filter: drop-shadow(0 4px 12px rgba(0,0,0,.3));
+  transition: transform .35s ease;
+}
+
+.diary-card:hover .card-emoji,
+.diary-card.active .card-emoji {
+  transform: translate(-50%, -75%) scale(1.08);
+}
+
+.card-label {
+  font-family: var(--font-serif);
+  font-size: .82rem;
+  color: var(--cream);
+  letter-spacing: .12em;
+  text-transform: lowercase;
+  background: rgba(0,0,0,.28);
+  backdrop-filter: blur(6px);
+  padding: .55rem 1rem;
+  border-radius: 999px;
+  border: 1px solid rgba(255,240,196,.22);
+  position: relative;
+  z-index: 1;
+  white-space: nowrap;
+}
+
+/* individual card colours */
+.card-face.nature  { background: linear-gradient(160deg, #2d0a08 0%, #8C1007 100%); }
+.card-face.city    { background: linear-gradient(160deg, #1a0505 0%, #660B05 100%); }
+.card-face.beach   { background: linear-gradient(160deg, #8C1007 0%, #e8c56b 100%); }
+.card-face.art     { background: linear-gradient(160deg, #660B05 0%, #3E0703 100%); }
+.card-face.flora   { background: linear-gradient(160deg, #3E0703 0%, #8C1007 80%, #d4a042 100%); }
+.card-face.street  { background: linear-gradient(160deg, #2a0707 0%, #8C1007 100%); }
+.card-face.night   { background: linear-gradient(160deg, #0d0203 0%, #3E0703 60%, #660B05 100%); }
+.card-face.macro   { background: linear-gradient(160deg, #8C1007 0%, #d4904a 100%); }
+
+/* ---- Nav controls ---- */
+.gallery-controls {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 1.2rem;
+  margin-top: 2.4rem;
+  position: relative;
+  z-index: 2;
+}
+
+.nav-btn {
+  width: 50px;
+  height: 50px;
+  border-radius: 50%;
+  border: 1.5px solid var(--mid);
+  background: transparent;
+  color: var(--black);
+  font-size: 1.5rem;
+  cursor: pointer;
+  transition: all .28s ease;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  line-height: 1;
+}
+
+.nav-btn:hover {
+  background: var(--mid);
+  color: var(--cream);
+  border-color: var(--mid);
+  transform: scale(1.1);
+  box-shadow: 0 10px 28px rgba(62,7,3,.22);
+}
+
+/* ---- Lightbox ---- */
+.lightbox-overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(20, 3, 1, .93);
+  backdrop-filter: blur(18px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 2rem;
+  opacity: 0;
+  visibility: hidden;
+  transition: opacity .3s ease, visibility .3s ease;
+  z-index: 9000;
+}
+
+.lightbox-overlay.open {
+  opacity: 1;
+  visibility: visible;
+}
+
+.lightbox-panel {
+  position: relative;
+  width: min(560px, 100%);
+  padding: 3rem 2.8rem 2.8rem;
+  border-radius: 22px;
+  background: rgba(62, 7, 3, .6);
+  border: 1px solid rgba(255, 240, 196, .16);
+  box-shadow: 0 50px 100px rgba(0,0,0,.55);
+  transform: translateY(28px) scale(.96);
+  transition: transform .3s cubic-bezier(.25,.46,.45,.94);
+}
+
+.lightbox-overlay.open .lightbox-panel {
+  transform: translateY(0) scale(1);
+}
+
+.lightbox-close {
+  position: absolute;
+  top: 1.2rem;
+  right: 1.2rem;
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  border: 1px solid rgba(255, 240, 196, .35);
+  background: transparent;
+  color: var(--cream);
+  font-size: 1.4rem;
+  cursor: pointer;
+  transition: all .25s ease;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.lightbox-close:hover {
+  background: var(--mid);
+  border-color: var(--mid);
+}
+
+.lightbox-card {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  gap: 1rem;
+}
+
+.lightbox-emoji {
+  font-size: 5.5rem;
+  filter: drop-shadow(0 8px 24px rgba(0,0,0,.4));
+}
+
+.lightbox-title {
+  font-family: var(--font-serif);
+  font-size: clamp(1.8rem, 4vw, 2.6rem);
+  color: var(--cream);
+  font-weight: bold;
+  margin: 0;
+  line-height: 1.1;
+}
+
+.lightbox-caption {
+  font-family: var(--font-mono);
+  font-size: .85rem;
+  color: var(--mid);
+  opacity: .85;
+  line-height: 1.85;
+  max-width: 380px;
+}
+
+/* ---- Responsive ---- */
+@media (max-width: 820px) {
+  .card-stack { height: 440px; }
+  .diary-card { width: 210px; height: 285px; }
+  .diary-card.left-2,
+  .diary-card.right-2 { display: none; }
+  .diary-card.left-1  { transform: translate(calc(-50% - 150px), calc(-50% + 8px)) rotate(-8deg) scale(.93); }
+  .diary-card.right-1 { transform: translate(calc(-50% + 150px), calc(-50% + 8px)) rotate(8deg)  scale(.93); }
+}
+
+@media (max-width: 540px) {
+  .gallery-page { padding: 5.5rem 1rem 2rem; }
+  .card-stack { height: 400px; }
+  .diary-card { width: 190px; height: 260px; }
+  .filter-row { gap: .4rem; justify-content: flex-start; flex-wrap: nowrap; overflow-x: auto; }
+  .diary-card.left-1  { transform: translate(calc(-50% - 120px), calc(-50% + 6px)) rotate(-7deg) scale(.9); }
+  .diary-card.right-1 { transform: translate(calc(-50% + 120px), calc(-50% + 6px)) rotate(7deg)  scale(.9); }
+}

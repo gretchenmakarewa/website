@@ -1,0 +1,861 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="My Visual Diary — Gretchen" />
+  <title>Gallery — Gretchen</title>
+  <link rel="stylesheet" href="css/style.css" />
+  <style>
+    /* =============================================
+       GALLERY PAGE
+       ============================================= */
+    .gallery-page {
+      min-height: 100vh;
+      padding: 7.5rem 2rem 3rem;
+      position: relative;
+      overflow: hidden;
+      background: #FFF0C4;
+    }
+
+    .gallery-bokeh {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+    }
+
+    .gallery-bokeh::before,
+    .gallery-bokeh::after {
+      content: '';
+      position: absolute;
+      border-radius: 50%;
+      filter: blur(80px);
+    }
+
+    .gallery-bokeh::before {
+      width: 380px;
+      height: 380px;
+      top: 5%;
+      left: 5%;
+      background: rgba(155, 89, 182, 0.18);
+    }
+
+    .gallery-bokeh::after {
+      width: 460px;
+      height: 460px;
+      bottom: 4%;
+      right: 5%;
+      background: rgba(52, 152, 219, 0.15);
+    }
+
+    /* ---- Header ---- */
+    .gallery-header {
+      max-width: 940px;
+      margin: 0 auto;
+      text-align: center;
+      position: relative;
+      z-index: 1;
+    }
+
+    .gallery-header .section-label {
+      font-family: var(--font-mono, monospace);
+      font-size: .62rem;
+      letter-spacing: .3em;
+      text-transform: uppercase;
+      color: var(--mid, #8C1007);
+      margin-bottom: .7rem;
+      display: block;
+    }
+
+    .gallery-header .section-title {
+      font-family: var(--font-serif, Georgia, serif);
+      font-size: clamp(3rem, 6vw, 4.7rem);
+      font-weight: bold;
+      color: var(--black, #1a0505);
+      margin-bottom: 1rem;
+      line-height: 1.02;
+    }
+
+    .gallery-header .section-title em {
+      font-style: italic;
+      color: var(--mid, #8C1007);
+    }
+
+    .gallery-subtitle {
+      font-family: var(--font-mono, monospace);
+      color: var(--mid, #8C1007);
+      font-size: .92rem;
+      letter-spacing: .06em;
+      opacity: .78;
+      margin: 0 auto .5rem;
+      max-width: 520px;
+    }
+
+    /* ---- Filter pills ---- */
+    .filter-row {
+      display: flex;
+      gap: .65rem;
+      overflow-x: auto;
+      padding: 1.4rem 1rem .2rem;
+      margin: 0 auto;
+      max-width: 1140px;
+      justify-content: center;
+      flex-wrap: wrap;
+      position: relative;
+      z-index: 2;
+    }
+
+    .filter-row::-webkit-scrollbar { height: 4px; }
+    .filter-row::-webkit-scrollbar-thumb {
+      background: rgba(140, 16, 7, .2);
+      border-radius: 999px;
+    }
+
+    .filter-pill {
+      flex: 0 0 auto;
+      font-family: var(--font-mono, monospace);
+      font-size: .68rem;
+      letter-spacing: .14em;
+      text-transform: uppercase;
+      color: var(--mid, #8C1007);
+      background: transparent;
+      border: 1px solid var(--mid, #8C1007);
+      border-radius: 999px;
+      padding: .62rem 1.2rem;
+      cursor: pointer;
+      transition: all .25s ease;
+    }
+
+    .filter-pill.active {
+      background: var(--black, #1a0505);
+      color: var(--cream, #FFF0C4);
+      border-color: var(--black, #1a0505);
+    }
+
+    .filter-pill:hover:not(.active) {
+      background: rgba(140, 16, 7, .08);
+      border-color: var(--black, #1a0505);
+    }
+
+    /* ---- Hint ---- */
+    .gallery-hint {
+      margin: 1.2rem auto 0;
+      text-align: center;
+      font-family: var(--font-mono, monospace);
+      font-size: .65rem;
+      letter-spacing: .22em;
+      text-transform: uppercase;
+      color: var(--mid, #8C1007);
+      opacity: .6;
+      position: relative;
+      z-index: 1;
+    }
+
+    /* ---- Card stack (fan layout) ---- */
+    .card-stack {
+      position: relative;
+      width: 100%;
+      height: 520px;
+      margin: 2.2rem auto 0;
+      overflow: visible;
+    }
+
+    .diary-card {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      border-radius: 18px;
+      overflow: hidden;
+      cursor: pointer;
+      opacity: 0;
+      pointer-events: none;
+      transform: translate(-50%, -50%) scale(0.7);
+      transition: transform .42s cubic-bezier(.25,.46,.45,.94),
+                  opacity .42s ease,
+                  box-shadow .42s ease;
+      box-shadow: 0 12px 40px rgba(62,7,3,.18);
+    }
+
+    /* portrait cards */
+    .diary-card.portrait {
+      width: 240px;
+      height: 330px;
+    }
+
+    /* landscape cards */
+    .diary-card.landscape {
+      width: 400px;
+      height: 260px;
+    }
+
+    /* video card */
+    .diary-card.video-card {
+      width: 400px;
+      height: 260px;
+    }
+
+    /* shimmer overlay */
+    .diary-card::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(135deg,
+        transparent 20%,
+        rgba(255, 240, 196, .18) 50%,
+        transparent 80%);
+      opacity: 0;
+      transition: opacity .35s ease;
+      z-index: 2;
+      pointer-events: none;
+    }
+
+    .diary-card:hover::before { opacity: 1; }
+
+    /* ---- Position classes ---- */
+    .diary-card.active {
+      opacity: 1;
+      pointer-events: auto;
+      z-index: 10;
+      transform: translate(-50%, -50%) scale(1.05) rotate(0deg);
+      box-shadow: 0 30px 80px rgba(62,7,3,.28);
+    }
+
+    .diary-card.active:hover {
+      transform: translate(-50%, -50%) scale(1.1) rotate(0deg);
+      box-shadow: 0 38px 90px rgba(62,7,3,.36);
+    }
+
+    .diary-card.left-1 {
+      opacity: .82;
+      pointer-events: auto;
+      z-index: 8;
+      transform: translate(calc(-50% - 260px), calc(-50% + 10px)) rotate(-10deg) scale(.9);
+    }
+
+    .diary-card.left-1:hover {
+      opacity: 1;
+      transform: translate(calc(-50% - 260px), calc(-50% - 12px)) rotate(-5deg) scale(.97);
+      z-index: 9;
+      box-shadow: 0 26px 65px rgba(62,7,3,.28);
+    }
+
+    .diary-card.left-2 {
+      opacity: .45;
+      pointer-events: auto;
+      z-index: 6;
+      transform: translate(calc(-50% - 460px), calc(-50% + 24px)) rotate(-20deg) scale(.78);
+    }
+
+    .diary-card.left-2:hover {
+      opacity: .65;
+      transform: translate(calc(-50% - 460px), calc(-50% + 10px)) rotate(-13deg) scale(.83);
+      z-index: 7;
+    }
+
+    .diary-card.right-1 {
+      opacity: .82;
+      pointer-events: auto;
+      z-index: 8;
+      transform: translate(calc(-50% + 260px), calc(-50% + 10px)) rotate(10deg) scale(.9);
+    }
+
+    .diary-card.right-1:hover {
+      opacity: 1;
+      transform: translate(calc(-50% + 260px), calc(-50% - 12px)) rotate(5deg) scale(.97);
+      z-index: 9;
+      box-shadow: 0 26px 65px rgba(62,7,3,.28);
+    }
+
+    .diary-card.right-2 {
+      opacity: .45;
+      pointer-events: auto;
+      z-index: 6;
+      transform: translate(calc(-50% + 460px), calc(-50% + 24px)) rotate(20deg) scale(.78);
+    }
+
+    .diary-card.right-2:hover {
+      opacity: .65;
+      transform: translate(calc(-50% + 460px), calc(-50% + 10px)) rotate(13deg) scale(.83);
+      z-index: 7;
+    }
+
+    .diary-card.hidden {
+      opacity: 0;
+      pointer-events: none;
+      z-index: 1;
+      transform: translate(-50%, -50%) scale(0.6);
+    }
+
+    /* ---- Card image/video ---- */
+    .card-face {
+      width: 100%;
+      height: 100%;
+      display: flex;
+      flex-direction: column;
+      justify-content: flex-end;
+      align-items: center;
+      padding: 1.2rem 1.2rem 1.4rem;
+      position: relative;
+    }
+
+    .card-face img {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      z-index: 0;
+    }
+
+    .card-face video {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      z-index: 0;
+    }
+
+    .card-face::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(to bottom,
+        transparent 0%,
+        transparent 45%,
+        rgba(0,0,0,.52) 100%);
+      z-index: 1;
+    }
+
+    .card-emoji {
+      font-size: 2.5rem;
+      position: absolute;
+      top: 12px;
+      right: 14px;
+      z-index: 3;
+      filter: drop-shadow(0 2px 8px rgba(0,0,0,.5));
+    }
+
+    /* video play icon */
+    .play-icon {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -60%);
+      z-index: 3;
+      font-size: 2.8rem;
+      filter: drop-shadow(0 4px 12px rgba(0,0,0,.5));
+      transition: transform .3s ease;
+    }
+
+    .diary-card:hover .play-icon {
+      transform: translate(-50%, -60%) scale(1.2);
+    }
+
+    .card-label {
+      font-family: var(--font-serif, Georgia, serif);
+      font-size: .78rem;
+      color: #FFF0C4;
+      letter-spacing: .12em;
+      text-transform: lowercase;
+      background: rgba(0,0,0,.3);
+      backdrop-filter: blur(6px);
+      padding: .5rem .9rem;
+      border-radius: 999px;
+      border: 1px solid rgba(255,240,196,.22);
+      position: relative;
+      z-index: 3;
+      white-space: nowrap;
+    }
+
+    /* ---- Nav controls ---- */
+    .gallery-controls {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      gap: 1.2rem;
+      margin-top: 2.4rem;
+      position: relative;
+      z-index: 2;
+    }
+
+    .nav-btn {
+      width: 50px;
+      height: 50px;
+      border-radius: 50%;
+      border: 1.5px solid #8C1007;
+      background: transparent;
+      color: #1a0505;
+      font-size: 1.5rem;
+      cursor: pointer;
+      transition: all .28s ease;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      line-height: 1;
+    }
+
+    .nav-btn:hover {
+      background: #8C1007;
+      color: #FFF0C4;
+      border-color: #8C1007;
+      transform: scale(1.1);
+      box-shadow: 0 10px 28px rgba(62,7,3,.22);
+    }
+
+    /* card counter */
+    .card-counter {
+      font-family: monospace;
+      font-size: .7rem;
+      letter-spacing: .15em;
+      color: #8C1007;
+      opacity: .7;
+    }
+
+    /* ---- Lightbox ---- */
+    .lightbox-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(20, 3, 1, .93);
+      backdrop-filter: blur(18px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 2rem;
+      opacity: 0;
+      visibility: hidden;
+      transition: opacity .3s ease, visibility .3s ease;
+      z-index: 9000;
+    }
+
+    .lightbox-overlay.open {
+      opacity: 1;
+      visibility: visible;
+    }
+
+    .lightbox-panel {
+      position: relative;
+      width: min(680px, 96vw);
+      padding: 1.2rem;
+      border-radius: 22px;
+      background: rgba(20, 3, 1, .85);
+      border: 1px solid rgba(255, 240, 196, .16);
+      box-shadow: 0 50px 100px rgba(0,0,0,.55);
+      transform: translateY(28px) scale(.96);
+      transition: transform .3s cubic-bezier(.25,.46,.45,.94);
+    }
+
+    .lightbox-overlay.open .lightbox-panel {
+      transform: translateY(0) scale(1);
+    }
+
+    .lightbox-close {
+      position: absolute;
+      top: -14px;
+      right: -14px;
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      border: 1px solid rgba(255, 240, 196, .35);
+      background: #3E0703;
+      color: #FFF0C4;
+      font-size: 1.2rem;
+      cursor: pointer;
+      transition: all .25s ease;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      z-index: 2;
+    }
+
+    .lightbox-close:hover {
+      background: #8C1007;
+      border-color: #8C1007;
+    }
+
+    .lightbox-media {
+      width: 100%;
+      border-radius: 14px;
+      overflow: hidden;
+      background: #0d0203;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      max-height: 70vh;
+    }
+
+    .lightbox-media img {
+      width: 100%;
+      height: auto;
+      max-height: 70vh;
+      object-fit: contain;
+      display: block;
+    }
+
+    .lightbox-media video {
+      width: 100%;
+      height: auto;
+      max-height: 70vh;
+      display: block;
+    }
+
+    .lightbox-info {
+      padding: 1rem 0.5rem 0.5rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .lightbox-title {
+      font-family: var(--font-serif, Georgia, serif);
+      font-size: 1.15rem;
+      color: #FFF0C4;
+      font-weight: bold;
+      margin: 0;
+    }
+
+    .lightbox-caption {
+      font-family: monospace;
+      font-size: .78rem;
+      color: #8C1007;
+      opacity: .85;
+    }
+
+    /* ---- Responsive ---- */
+    @media (max-width: 820px) {
+      .card-stack { height: 460px; }
+      .diary-card.portrait { width: 200px; height: 280px; }
+      .diary-card.landscape { width: 320px; height: 210px; }
+      .diary-card.video-card { width: 320px; height: 210px; }
+      .diary-card.left-2, .diary-card.right-2 { display: none; }
+      .diary-card.left-1  { transform: translate(calc(-50% - 170px), calc(-50% + 8px)) rotate(-8deg) scale(.9); }
+      .diary-card.right-1 { transform: translate(calc(-50% + 170px), calc(-50% + 8px)) rotate(8deg)  scale(.9); }
+    }
+
+    @media (max-width: 540px) {
+      .gallery-page { padding: 5.5rem 1rem 2rem; }
+      .card-stack { height: 380px; }
+      .diary-card.portrait { width: 175px; height: 245px; }
+      .diary-card.landscape { width: 270px; height: 175px; }
+      .diary-card.video-card { width: 270px; height: 175px; }
+      .filter-row { gap: .4rem; justify-content: flex-start; flex-wrap: nowrap; overflow-x: auto; }
+      .diary-card.left-1  { transform: translate(calc(-50% - 130px), calc(-50% + 6px)) rotate(-7deg) scale(.88); }
+      .diary-card.right-1 { transform: translate(calc(-50% + 130px), calc(-50% + 6px)) rotate(7deg)  scale(.88); }
+    }
+  </style>
+</head>
+<body>
+
+<!-- NAVBAR -->
+<nav>
+  <div class="nav-logo">Gretchen <span>Personal</span></div>
+  <ul class="nav-links">
+    <li><a href="index.html">Home</a></li>
+    <li><a href="gallery.html" class="active">Gallery</a></li>
+    <li><a href="blog.html">Blog</a></li>
+    <li><a href="contact.html">Contact</a></li>
+  </ul>
+</nav>
+
+<main class="gallery-page" role="main">
+
+  <div class="gallery-bokeh" aria-hidden="true"></div>
+
+  <header class="gallery-header">
+    <p class="section-label">the collection ✦</p>
+    <h1 class="section-title">My <em>Visual Diary</em></h1>
+    <p class="gallery-subtitle">memories, moments and vibes </p>
+  </header>
+
+  <div class="filter-row" role="tablist" aria-label="Filter gallery">
+    <button class="filter-pill active" data-filter="all"    role="tab" aria-selected="true">all</button>
+    <button class="filter-pill"        data-filter="school" role="tab">school</button>
+    <button class="filter-pill"        data-filter="people" role="tab">people</button>
+    <button class="filter-pill"        data-filter="video"  role="tab">video</button>
+  </div>
+
+  <p class="gallery-hint" aria-hidden="true"></p>
+
+  <section class="card-stack" aria-label="Visual diary cards">
+
+    <!-- HIMA — landscape -->
+    <article class="diary-card landscape"
+      data-category="school"
+      data-type="image"
+      data-src="HIMA.jpeg"
+      data-title="HME-FT Unsrat"
+      data-caption="VIVA ELEKTRO! proud to be part of this amazing community ⚡">
+      <div class="card-face">
+        <img src="HIMA.jpeg" alt="HIMA" loading="lazy" />
+        <span class="card-emoji" aria-hidden="true">🏫</span>
+        <span class="card-label">HME-FT Unsrat</span>
+      </div>
+    </article>
+
+    <!-- UNITY — landscape -->
+    <article class="diary-card landscape"
+      data-category="school"
+      data-type="image"
+      data-src="UNITY.jpeg"
+      data-title="unity together"
+      data-caption="tech vibes with the homies, learning and growing together 🤝">
+        <div class="card-face">
+        <img src="UNITY.jpeg" alt="Unity" loading="lazy" />
+        <span class="card-emoji" aria-hidden="true">🤝</span>
+        <span class="card-label">UNITY</span>
+      </div>
+    </article>
+
+    <!-- SMA — landscape -->
+    <article class="diary-card landscape"
+      data-category="school"
+      data-type="image"
+      data-src="SMA.jpeg"
+      data-title="high school days"
+      data-caption="high school memories, and the start of it all 🎒">
+      <div class="card-face">
+        <img src="SMA.jpeg" alt="SMA" loading="lazy" />
+        <span class="card-emoji" aria-hidden="true">🎒</span>
+        <span class="card-label">High School Days</span>
+      </div>
+    </article>
+
+    <!-- VIDEO — landscape -->
+    <article class="diary-card video-card landscape"
+      data-category="video"
+      data-type="video"
+      data-src="vidiri.mp4"
+      data-title="gretchen's face reveal"
+      data-caption="woop there it is 🎬">
+      <div class="card-face">
+        <video src="vidiri.mp4" muted loop playsinline preload="metadata"></video>
+        <span class="play-icon" aria-hidden="true">▶️</span>
+        <span class="card-label">gretchen's face reveal</span>
+      </div>
+    </article>
+
+    <!-- nahaicat — portrait -->
+    <article class="diary-card portrait"
+      data-category="people"
+      data-type="image"
+      data-src="nahaicat.jpeg"
+      data-title="pena p anak anak"
+      data-caption="friendship goals 🐱">
+      <div class="card-face">
+        <img src="nahaicat.jpeg" alt="Nahai cat" loading="lazy" />
+        <span class="card-emoji" aria-hidden="true">🐱</span>
+        <span class="card-label">pena p anak anak</span>
+      </div>
+    </article>
+
+    <!-- ultrared — portrait -->
+    <article class="diary-card portrait"
+      data-category="people"
+      data-type="image"
+      data-src="ultrared.jpeg"
+      data-title="ultrared"
+      data-caption="since forever 💖">
+      <div class="card-face">
+        <img src="ultrared.jpeg" alt="Ultra red" loading="lazy" />
+        <span class="card-emoji" aria-hidden="true">🔴</span>
+        <span class="card-label">ultrared</span>
+      </div>
+    </article>
+
+    <!-- fam — portrait -->
+    <article class="diary-card portrait"
+      data-category="people"
+      data-type="image"
+      data-src="fam.jpeg"
+      data-title="fam"
+      data-caption="home is wherever they are, always 💛">
+      <div class="card-face">
+        <img src="fam.jpeg" alt="Family" loading="lazy" />
+        <span class="card-emoji" aria-hidden="true">💛</span>
+        <span class="card-label">fam</span>
+      </div>
+    </article>
+
+    <!-- gosongfix — landscape -->
+    <article class="diary-card landscape"
+      data-category="people"
+      data-type="image"
+      data-src="gosongfix.jpeg"
+      data-title="gosong"
+      data-caption="atas nama delon">
+      <div class="card-face">
+        <img src="gosongfix.jpeg" alt="Gosong fix" loading="lazy" />
+        <span class="card-emoji" aria-hidden="true">🔥</span>
+        <span class="card-label">gosong</span>
+      </div>
+    </article>
+
+  </section>
+
+  <div class="gallery-controls">
+    <button class="nav-btn prev" aria-label="Previous card">&#8249;</button>
+    <span class="card-counter" id="counterDisplay">1 / 8</span>
+    <button class="nav-btn next" aria-label="Next card">&#8250;</button>
+  </div>
+
+</main>
+
+<!-- Lightbox -->
+<div class="lightbox-overlay" role="dialog" aria-modal="true" aria-hidden="true">
+  <div class="lightbox-panel">
+    <button class="lightbox-close" aria-label="Close">&#10005;</button>
+    <div class="lightbox-media">
+      <!-- filled by JS -->
+    </div>
+    <div class="lightbox-info">
+      <h2 class="lightbox-title"></h2>
+      <p class="lightbox-caption"></p>
+    </div>
+  </div>
+</div>
+
+<script>
+  const pills      = document.querySelectorAll('.filter-pill');
+  const allCards   = [...document.querySelectorAll('.diary-card')];
+  const lightbox   = document.querySelector('.lightbox-overlay');
+  const lbMedia    = document.querySelector('.lightbox-media');
+  const lbTitle    = document.querySelector('.lightbox-title');
+  const lbCaption  = document.querySelector('.lightbox-caption');
+  const lbClose    = document.querySelector('.lightbox-close');
+  const btnPrev    = document.querySelector('.nav-btn.prev');
+  const btnNext    = document.querySelector('.nav-btn.next');
+  const counter    = document.getElementById('counterDisplay');
+
+  let currentFilter = 'all';
+  let activeIndex   = 0;
+
+  function getVisible() {
+    return allCards.filter(c =>
+      currentFilter === 'all' || c.dataset.category === currentFilter
+    );
+  }
+
+  function clearPos(card) {
+    card.classList.remove('left-2','left-1','active','right-1','right-2','hidden');
+  }
+
+  function render() {
+    const visible = getVisible();
+    if (!visible.length) { counter.textContent = '0 / 0'; return; }
+    activeIndex = ((activeIndex % visible.length) + visible.length) % visible.length;
+
+    counter.textContent = `${activeIndex + 1} / ${visible.length}`;
+
+    allCards.forEach(c => { clearPos(c); c.classList.add('hidden'); });
+
+    const offsets  = [-2, -1, 0, 1, 2];
+    const posNames = ['left-2','left-1','active','right-1','right-2'];
+
+    offsets.forEach((offset, i) => {
+      const idx  = ((activeIndex + offset) % visible.length + visible.length) % visible.length;
+      const card = visible[idx];
+      clearPos(card);
+      card.classList.add(posNames[i]);
+    });
+
+    // auto-play video if active
+    allCards.forEach(c => {
+      const v = c.querySelector('video');
+      if (!v) return;
+      if (c.classList.contains('active')) {
+        v.play().catch(() => {});
+      } else {
+        v.pause();
+      }
+    });
+  }
+
+  function setFilter(filter) {
+    currentFilter = filter;
+    activeIndex   = 0;
+    pills.forEach(p => {
+      const on = p.dataset.filter === filter;
+      p.classList.toggle('active', on);
+      p.setAttribute('aria-selected', String(on));
+    });
+    render();
+  }
+
+  pills.forEach(p => p.addEventListener('click', () => setFilter(p.dataset.filter)));
+  btnPrev.addEventListener('click', () => { activeIndex--; render(); });
+  btnNext.addEventListener('click', () => { activeIndex++; render(); });
+
+  document.addEventListener('keydown', e => {
+    if (lightbox.classList.contains('open')) return;
+    if (e.key === 'ArrowLeft')  { activeIndex--; render(); }
+    if (e.key === 'ArrowRight') { activeIndex++; render(); }
+  });
+
+  // touch/swipe support
+  let touchStartX = 0;
+  document.querySelector('.card-stack').addEventListener('touchstart', e => {
+    touchStartX = e.changedTouches[0].clientX;
+  }, { passive: true });
+  document.querySelector('.card-stack').addEventListener('touchend', e => {
+    const dx = e.changedTouches[0].clientX - touchStartX;
+    if (Math.abs(dx) > 40) {
+      if (dx < 0) { activeIndex++; } else { activeIndex--; }
+      render();
+    }
+  }, { passive: true });
+
+  allCards.forEach(card => {
+    card.addEventListener('click', () => {
+      const visible = getVisible();
+      const idx = visible.indexOf(card);
+      if (idx === -1) return;
+      if (card.classList.contains('active')) {
+        openLightbox(card);
+      } else {
+        activeIndex = idx;
+        render();
+      }
+    });
+  });
+
+  function openLightbox(card) {
+    const type = card.dataset.type;
+    const src  = card.dataset.src;
+    lbTitle.textContent   = card.dataset.title;
+    lbCaption.textContent = card.dataset.caption;
+    lbMedia.innerHTML     = '';
+
+    if (type === 'video') {
+      const v = document.createElement('video');
+      v.src = src;
+      v.controls = true;
+      v.autoplay = true;
+      v.style.width = '100%';
+      lbMedia.appendChild(v);
+    } else {
+      const img = document.createElement('img');
+      img.src = src;
+      img.alt = card.dataset.title;
+      lbMedia.appendChild(img);
+    }
+
+    lightbox.classList.add('open');
+    lightbox.setAttribute('aria-hidden', 'false');
+    lbClose.focus();
+  }
+
+  function closeLightbox() {
+    lightbox.classList.remove('open');
+    lightbox.setAttribute('aria-hidden', 'true');
+    const v = lbMedia.querySelector('video');
+    if (v) v.pause();
+  }
+
+  lbClose.addEventListener('click', closeLightbox);
+  lightbox.addEventListener('click', e => { if (e.target === lightbox) closeLightbox(); });
+  document.addEventListener('keydown', e => { if (e.key === 'Escape') closeLightbox(); });
+
+  setFilter('all');
+</script>
+</body>
+</html>
